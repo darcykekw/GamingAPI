@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Game APIs</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .api-section {
+            margin: 30px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px 15px;
+            margin: 10px 0;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        input {
+            padding: 8px;
+            width: 200px;
+            margin-right: 10px;
+        }
+        pre {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Game APIs</h1>
+    
+    <div class="api-section">
+        <h3>RAWG Games API</h3>
+        <button onclick="testRawgAPI()">Load RAWG Games</button>
+        <div id="rawg-result"></div>
+    </div>
+    
+    <div class="api-section">
+        <h3>Free Games API</h3>
+        <button onclick="testFreeGamesAPI()">Load Free Games</button>
+        <div id="free-games-result"></div>
+    </div>
+    
+    <div class="api-section">
+        <h3>Search Games</h3>
+        <input type="text" id="search-input" placeholder="Enter game name">
+        <button onclick="searchGames()">Search Games</button>
+        <div id="search-result"></div>
+    </div>
+
+    <script>
+        async function testRawgAPI() {
+            const resultDiv = document.getElementById('rawg-result');
+            resultDiv.innerHTML = 'Loading RAWG games...';
+            
+            try {
+                const response = await fetch('/rawg/');
+                const data = await response.json();
+                displayResult('rawg-result', data);
+            } catch (error) {
+                resultDiv.innerHTML = `Error: ${error}`;
+            }
+        }
+        
+        async function testFreeGamesAPI() {
+            const resultDiv = document.getElementById('free-games-result');
+            resultDiv.innerHTML = 'Loading free games...';
+            
+            try {
+                const response = await fetch('/free-games/');
+                const data = await response.json();
+                displayResult('free-games-result', data);
+            } catch (error) {
+                resultDiv.innerHTML = `Error: ${error}`;
+            }
+        }
+        
+        async function searchGames() {
+            const searchTerm = document.getElementById('search-input').value;
+            const resultDiv = document.getElementById('search-result');
+            
+            if (!searchTerm) {
+                resultDiv.innerHTML = 'Please enter a game name';
+                return;
+            }
+            
+            resultDiv.innerHTML = `Searching for "${searchTerm}"...`;
+            
+            try {
+                const response = await fetch(`/rawg/?search=${encodeURIComponent(searchTerm)}`);
+                const data = await response.json();
+                displayResult('search-result', data);
+            } catch (error) {
+                resultDiv.innerHTML = `Error: ${error}`;
+            }
+        }
+        
+        function displayResult(divId, data) {
+            const div = document.getElementById(divId);
+            div.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+        }
+    </script>
+</body>
+</html>
